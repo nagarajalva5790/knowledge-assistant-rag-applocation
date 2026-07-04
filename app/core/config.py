@@ -21,11 +21,23 @@ class Settings(BaseSettings):
     metadata_path: Path = Path("storage/documents_metadata.json")
     chunk_size: int = Field(default=1000, gt=0)
     chunk_overlap: int = Field(default=200, ge=0)
-    openai_api_key: str = Field(default="", description="OpenAI API key for embeddings")
-    embedding_model: str = Field(
-        default="text-embedding-3-small",
-        description="OpenAI embedding model",
+    # Provider configuration
+    embedding_provider: str = Field(default="huggingface", description="Embedding provider (e.g., huggingface)")
+    llm_provider: str = Field(default="groq", description="LLM provider (e.g., groq)")
+
+    # Groq (LLM) settings
+    groq_api_key: str = Field(default="", description="Groq API key for LLM provider")
+    llm_model: str = Field(
+        default="llama-3.3-70b-versatile",
+        description="LLM model for QA (provider-specific)",
     )
+
+    # HuggingFace Embeddings settings
+    embedding_model: str = Field(
+        default="BAAI/bge-small-en-v1.5",
+        description="HuggingFace / sentence-transformers model name for embeddings",
+    )
+
     qdrant_url: str = Field(
         default="http://localhost:6333",
         description="Qdrant server URL",
@@ -38,9 +50,9 @@ class Settings(BaseSettings):
         default="documents",
         description="Qdrant collection name",
     )
-    llm_model: str = Field(
-        default="gpt-4o-mini",
-        description="OpenAI LLM model for QA",
+    force_recreate_collection: bool = Field(
+        default=False,
+        description="If true, delete and recreate the Qdrant collection when inserting vectors (destructive)",
     )
 
     model_config = SettingsConfigDict(

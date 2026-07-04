@@ -1,7 +1,0 @@
-[
-  {
-    "document_id": "d06c1934-a659-4de3-9ac6-a5fdc6f04ae4",
-    "chunk_index": 0,
-    "content": "Engineering Guidelines\nArchitecture\nUse FastAPI for backend APIs and follow layered architecture.\nCoding Standards\nUse Python 3.12, type hints, PEP8, and meaningful variable names.\nGit Workflow\nCreate feature branches using feature/-description.\nTesting\nMaintain at least 80 percent unit test coverage using pytest.\nLogging\nUse structlog for structured logging.\nDeployment\nDeploy using Docker containers."
-  }
-]

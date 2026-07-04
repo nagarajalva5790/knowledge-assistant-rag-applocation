@@ -6,15 +6,17 @@
 Create a file named `.env` in the project root directory (`C:\ai-knowledge-assistance\.env`) with:
 
 ```bash
-# REQUIRED - Get from https://platform.openai.com/account/api-keys
-OPENAI_API_KEY=sk-your-actual-key-here
+# REQUIRED - Groq API key (for LLM) and provider settings
+GROQ_API_KEY=your-groq-api-key-here
+EMBEDDING_PROVIDER=huggingface
+LLM_PROVIDER=groq
 
 # Optional - Only change if Qdrant is not on localhost:6333
 QDRANT_URL=http://localhost:6333
 
 # Optional - Everything else has good defaults
-EMBEDDING_MODEL=text-embedding-3-small
-LLM_MODEL=gpt-4o-mini
+EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+LLM_MODEL=llama-3.3-70b-versatile
 COLLECTION_NAME=documents
 ```
 
@@ -37,12 +39,17 @@ Open browser: http://localhost:8000/docs
 
 ### **CRITICAL** - Application Won't Work Without These
 
-#### OpenAI API Key
-- **Variable**: `OPENAI_API_KEY`
-- **Format**: `sk-...` (starts with "sk-")
-- **Where to get**: https://platform.openai.com/account/api-keys
-- **Purpose**: Powers both document embeddings and question answering
-- **Example**: `OPENAI_API_KEY=sk-proj-abcd1234...`
+#### Groq API Key (LLM)
+- **Variable**: `GROQ_API_KEY`
+- **Format**: provider-specific value
+- **Where to get**: from your Groq account or provider dashboard
+- **Purpose**: Powers LLM calls (Groq)
+- **Example**: `GROQ_API_KEY=xxxx`
+
+#### Embeddings (HuggingFace)
+- **Provider**: HuggingFace / sentence-transformers (no API key required for local models)
+- **Variable**: `EMBEDDING_MODEL` (default: `BAAI/bge-small-en-v1.5`)
+- **Purpose**: Generates vector embeddings for document chunks
 
 ### **Important** - Set if Not Using Defaults
 
@@ -77,12 +84,14 @@ Open browser: http://localhost:8000/docs
 ### Loading Order
 1. **Environment Variables** (highest priority)
    ```bash
-   set OPENAI_API_KEY=sk-...
+   set GROQ_API_KEY=...
+   set EMBEDDING_PROVIDER=huggingface
    ```
 
 2. **.env File** (checked next)
    ```
-   OPENAI_API_KEY=sk-...
+   GROQ_API_KEY=...
+   EMBEDDING_PROVIDER=huggingface
    ```
 
 3. **Hard-coded Defaults** (lowest priority)
@@ -91,7 +100,7 @@ Open browser: http://localhost:8000/docs
 ### Code Location
 Settings are defined in: `app/core/config.py`
 ```python
-openai_api_key: str = Field(default="", description="OpenAI API key for embeddings")
+# embedding_provider, llm_provider, groq_api_key, embedding_model, llm_model
 ```
 
 ---
@@ -100,7 +109,7 @@ openai_api_key: str = Field(default="", description="OpenAI API key for embeddin
 
 ### Method 1: .env File (RECOMMENDED for Development)
 1. Create file: `C:\ai-knowledge-assistance\.env`
-2. Add: `OPENAI_API_KEY=sk-...`
+2. Add: `GROQ_API_KEY=...` and provider settings (see top of this guide)
 3. Save and close
 4. Start app (it auto-loads)
 
@@ -108,26 +117,30 @@ openai_api_key: str = Field(default="", description="OpenAI API key for embeddin
 
 **Windows CMD**:
 ```cmd
-set OPENAI_API_KEY=sk-...
+set GROQ_API_KEY=...
+set EMBEDDING_PROVIDER=huggingface
 python -m uvicorn app.main:app
 ```
 
 **Windows PowerShell**:
 ```powershell
-$env:OPENAI_API_KEY = "sk-..."
+$env:GROQ_API_KEY = "..."
+$env:EMBEDDING_PROVIDER = "huggingface"
 python -m uvicorn app.main:app
 ```
 
 **Linux/Mac**:
 ```bash
-export OPENAI_API_KEY="sk-..."
+export GROQ_API_KEY="..."
+export EMBEDDING_PROVIDER="huggingface"
 python -m uvicorn app.main:app
 ```
 
 ### Method 3: Python Code (Development Only)
 ```python
 import os
-os.environ['OPENAI_API_KEY'] = 'sk-...'
+os.environ['GROQ_API_KEY'] = '...'
+os.environ['EMBEDDING_PROVIDER'] = 'huggingface'
 from app.main import app
 ```
 

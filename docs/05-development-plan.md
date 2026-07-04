@@ -85,15 +85,3 @@ LLM
 Return answer with citations
 
 ---
-
-## Phase 6
-
-Testing
-
-Unit tests
-
-Integration tests
-
-Manual API testing
-
-using Swagger UI.

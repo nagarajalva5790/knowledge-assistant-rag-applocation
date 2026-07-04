@@ -40,6 +40,11 @@ class VectorStoreError(AppException):
     detail = "Failed to store vectors in vector database"
 
 
+class LLMError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    detail = "LLM provider error"
+
+
 class DuplicateDocumentError(AppException):
     status_code = status.HTTP_400_BAD_REQUEST
     detail = "Document has already been indexed"

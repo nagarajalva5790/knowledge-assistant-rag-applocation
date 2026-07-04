@@ -81,7 +81,8 @@ class DocumentService:
             "Storing vectors in Qdrant",
             extra={"document_id": document_id, "embedding_count": len(embeddings)},
         )
-        self._vector_store.create_collection_if_not_exists()
+        # DO NOT create collection here without knowing embedding dimension —
+        # store_vectors will create the collection using the inferred vector size.
         stored_count = self._vector_store.store_vectors(
             document_id,
             chunks,

@@ -1,11 +1,11 @@
 # AI Knowledge Assistance — RAG Backend
 
-A simple, modular Retrieval-Augmented Generation (RAG) backend built with FastAPI, LangChain, Qdrant, and OpenAI. This project implements document upload, parsing, chunking, embedding storage (Qdrant), and a question-answering API backed by a local vector store.
+A simple, modular Retrieval-Augmented Generation (RAG) backend built with FastAPI, LangChain, Qdrant, and provider-agnostic AI services. This project implements document upload, parsing, chunking, embedding storage (Qdrant), and a question-answering API backed by a local vector store. It uses Groq (LLM) and HuggingFace sentence-transformers (embeddings) by default.
 
 Features
 - Upload PDF/DOCX/TXT documents and extract text
 - Configurable chunking (size & overlap)
-- Embedding generation using OpenAI embeddings (text-embedding-3-small)
+- Embedding generation using HuggingFace sentence-transformers (BAAI/bge-small-en-v1.5)
 - Vector indexing and search using Qdrant
 - Question answering workflow that retrieves relevant chunks and queries an LLM
 - Config-driven via environment variables and .env
@@ -34,7 +34,11 @@ Quick start (development)
    pip install -e .
 
 4. Create `.env` in project root with at least:
-   OPENAI_API_KEY=sk-<your-key>
+   GROQ_API_KEY=<your-groq-api-key>
+   EMBEDDING_PROVIDER=huggingface
+   LLM_PROVIDER=groq
+   EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+   LLM_MODEL=llama-3.3-70b-versatile
    QDRANT_URL=http://localhost:6333
 
 5. Start Qdrant (local)
@@ -48,11 +52,13 @@ Quick start (development)
 
 Configuration
 All settings live in `app/core/config.py` and are loaded from environment variables (or a `.env` file). Key variables:
-- OPENAI_API_KEY (required)
+- GROQ_API_KEY (required for Groq LLM)
+- EMBEDDING_PROVIDER (default: huggingface)
+- LLM_PROVIDER (default: groq)
+- EMBEDDING_MODEL (default: BAAI/bge-small-en-v1.5)
+- LLM_MODEL (default: llama-3.3-70b-versatile)
 - QDRANT_URL (default: http://localhost:6333)
 - QDRANT_API_KEY (optional - cloud)
-- EMBEDDING_MODEL (default: text-embedding-3-small)
-- LLM_MODEL (default: gpt-4o-mini)
 - COLLECTION_NAME (default: documents)
 - CHUNK_SIZE, CHUNK_OVERLAP
 
@@ -68,7 +74,7 @@ Testing
   .\.venv\Scripts\pytest -q
 
 Troubleshooting
-- "OpenAI API key is required": ensure OPENAI_API_KEY is set in .env or environment
+- "Groq API key is required": ensure GROQ_API_KEY is set in .env or environment (for LLM). Ensure EMBEDDING_PROVIDER=huggingface for embeddings.
 - "Failed to connect to Qdrant": ensure Qdrant is running at QDRANT_URL
 
 Security

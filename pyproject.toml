@@ -5,13 +5,17 @@ description = "Backend-only RAG application built with FastAPI."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0,<1.0.0",
-    "langchain-openai>=0.1.0,<1.0.0",
+    "langchain>=0.1.0,<1.0.0",
+    "langchain-groq>=0.1.0,<1.0.0",
+    "langchain-huggingface>=0.1.0,<1.0.0",
+    "langchain-community>=0.1.0,<2.0.0",
     "langchain-text-splitters>=0.3.0,<1.0.0",
     "pydantic-settings>=2.6.0,<3.0.0",
     "python-docx>=1.1.2,<2.0.0",
     "python-multipart>=0.0.9,<1.0.0",
     "pypdf>=5.0.0,<6.0.0",
-    "qdrant-client>=2.11.0,<3.0.0",
+    "qdrant-client>=1.18.0,<2.0.0",
+    "sentence-transformers>=2.2.0,<3.0.0",
     "uvicorn[standard]>=0.30.0,<1.0.0",
 ]
 

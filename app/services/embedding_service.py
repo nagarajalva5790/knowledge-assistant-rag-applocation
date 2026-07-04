@@ -19,31 +19,36 @@ class EmbeddingService(ABC):
         pass
 
 
-class OpenAIEmbeddingService(EmbeddingService):
-    """OpenAI embedding service using langchain."""
+class HuggingFaceEmbeddingService(EmbeddingService):
+    """HuggingFace embedding service using LangChain + sentence-transformers."""
 
-    def __init__(self, api_key: str, model: str = "text-embedding-3-small") -> None:
-        if not api_key:
-            raise ValueError("OpenAI API key is required")
-        self._api_key = api_key
+    def __init__(self, model: str = "BAAI/bge-small-en-v1.5") -> None:
         self._model = model
         self._embedder = self._initialize_embedder()
 
     def _initialize_embedder(self):
-        """Initialize the OpenAI embedder."""
         try:
-            from langchain_openai import OpenAIEmbeddings
+            # preferred package
+            from langchain_huggingface import HuggingFaceEmbeddings
+        except Exception:
+            try:
+                # fallback to core langchain embeddings
+                from langchain.embeddings import HuggingFaceEmbeddings
+            except Exception as e:
+                logger.error(
+                    "Failed to import HuggingFaceEmbeddings",
+                    extra={"error": str(e)},
+                )
+                raise
 
-            return OpenAIEmbeddings(
-                api_key=self._api_key,
-                model=self._model,
-            )
-        except ImportError as e:
-            logger.error("Failed to import OpenAIEmbeddings", extra={"error": str(e)})
+        try:
+            # Initialize with model name; sentence-transformers models work here
+            return HuggingFaceEmbeddings(model_name=self._model)
+        except Exception as e:
+            logger.error("Failed to initialize HuggingFaceEmbeddings", extra={"error": str(e)})
             raise
 
     def embed_text(self, text: str) -> list[float]:
-        """Generate embedding for a single text."""
         try:
             embeddings = self._embedder.embed_documents([text])
             return embeddings[0]
@@ -55,7 +60,6 @@ class OpenAIEmbeddingService(EmbeddingService):
             raise
 
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
-        """Generate embeddings for multiple texts."""
         if not texts:
             return []
         try:
